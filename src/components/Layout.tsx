@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { backupIsDue } from "../lib/alerts";
 import { todayLocal } from "../lib/dates";
-import { ROUTES, routeFromHash, type RouteId } from "../routes";
+import { ROUTES, parseLocation, type RouteId } from "../routes";
 import { useWorkspace } from "../state/WorkspaceContext";
+import { FootprintPage } from "../pages/FootprintPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { SettingsPage } from "../pages/SettingsPage";
 
@@ -69,6 +70,8 @@ export function Layout() {
             <p>Opening the workspace saved in this browser…</p>
           ) : current.id === "settings" ? (
             <SettingsPage />
+          ) : current.id === "footprint" ? (
+            <FootprintPage />
           ) : (
             <PlaceholderPage route={current.id} />
           )}
@@ -79,17 +82,17 @@ export function Layout() {
 }
 
 function useRoute(): RouteId {
-  const [route, setRoute] = useState<RouteId>(() => routeFromHash(window.location.hash) ?? "board");
+  const [route, setRoute] = useState<RouteId>(() => parseLocation(window.location.hash)?.route ?? "board");
 
   useEffect(() => {
     function sync() {
-      const next = routeFromHash(window.location.hash);
+      const next = parseLocation(window.location.hash);
       if (!next) {
         window.history.replaceState(null, "", "#/board");
         setRoute("board");
         return;
       }
-      setRoute(next);
+      setRoute(next.route);
     }
     sync();
     window.addEventListener("hashchange", sync);

@@ -325,11 +325,41 @@ export function buildSampleData(today: string): WorkspaceData {
     },
   ];
 
+  const positionValue: Record<string, number> = {
+    "pos-northwind-wireless": 240000,
+    "pos-northwind-wan": 90000,
+    "pos-harbor-collab": 60000,
+    "pos-cedar-campus": 180000,
+    "pos-lakeshore-wireless": 150000,
+    "pos-redmesa-security": 110000,
+    "pos-pine-wan": 200000,
+    "pos-oak-security": 75000,
+    "pos-silver-wireless": 95000,
+    "pos-marigold-campus": 40000,
+    "pos-westfork-campus": 25000,
+    "pos-foothill-wan": 55000,
+    "pos-riverbend-wireless": 30000,
+  };
+  const playPosition: Record<string, string> = {
+    "play-northwind-wireless": "pos-northwind-wireless",
+    "play-cedar-refresh": "pos-cedar-campus",
+    "play-oak-security": "pos-oak-security",
+    "play-pine-wan": "pos-pine-wan",
+    "play-westfork-campus": "pos-westfork-campus",
+    "play-harbor-collab": "pos-harbor-collab",
+    "play-lakeshore-erate": "pos-lakeshore-wireless",
+    "play-redmesa-edge": "pos-redmesa-security",
+    "play-silver-wireless": "pos-silver-wireless",
+    "play-marigold-campus": "pos-marigold-campus",
+    "play-foothill-wan": "pos-foothill-wan",
+    "play-riverbend-wifi": "pos-riverbend-wireless",
+  };
+
   return {
     schemaVersion: SCHEMA_VERSION,
     accounts,
-    positions,
-    plays,
+    positions: positions.map((item) => ({ ...item, value: positionValue[item.id] ?? null })),
+    plays: plays.map((item) => ({ ...item, positionId: playPosition[item.id] ?? null })),
     triggers,
     activities,
     competitorNotes,
@@ -360,7 +390,7 @@ function position(
   lastVerifiedDate: string | null,
   notes: string,
 ): Position {
-  return { id, accountId, domain, vendorId, contractEndDate, lastVerifiedDate, notes };
+  return { id, accountId, domain, vendorId, contractEndDate, lastVerifiedDate, value: null, notes };
 }
 
 function med(partial: Partial<Meddpicc>): Meddpicc {
@@ -377,8 +407,12 @@ function med(partial: Partial<Meddpicc>): Meddpicc {
   };
 }
 
-function play(partial: Omit<Play, "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc"> & Partial<Pick<Play, "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc">>): Play {
+function play(
+  partial: Omit<Play, "positionId" | "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc"> &
+    Partial<Pick<Play, "positionId" | "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc">>,
+): Play {
   return {
+    positionId: null,
     costOfStatusQuo: "",
     challengerInsight: "",
     whyWeWouldLose: "",

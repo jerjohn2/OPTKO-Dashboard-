@@ -5,8 +5,10 @@ import type { Vendor } from "../types";
  * Cisco is a vendor name used later by Defense Mode. The app shows no logos.
  * Settings can rename, add, or remove these.
  */
+export const CISCO_VENDOR_ID = "vendor-cisco";
+
 const SEED: readonly Vendor[] = [
-  { id: "vendor-cisco", name: "Cisco" },
+  { id: CISCO_VENDOR_ID, name: "Cisco" },
   { id: "vendor-hpe-juniper", name: "HPE Juniper" },
   { id: "vendor-hpe-aruba", name: "HPE Aruba" },
   { id: "vendor-palo-alto", name: "Palo Alto Networks" },

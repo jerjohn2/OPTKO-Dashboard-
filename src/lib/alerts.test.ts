@@ -30,6 +30,7 @@ function play(overrides: Partial<Play> = {}): Play {
   return {
     id: "play-1",
     accountId: "acct-1",
+    positionId: null,
     name: "Wireless refresh",
     status: "Active",
     vendorId: null,
@@ -176,6 +177,7 @@ describe("trigger soon", () => {
             vendorId: "vendor-hpe-aruba",
             contractEndDate: "2026-06-20",
             lastVerifiedDate: today,
+            value: null,
             notes: "",
           },
           {
@@ -185,6 +187,7 @@ describe("trigger soon", () => {
             vendorId: "vendor-hpe-aruba",
             contractEndDate: "2027-06-01",
             lastVerifiedDate: today,
+            value: null,
             notes: "",
           },
           {
@@ -194,6 +197,7 @@ describe("trigger soon", () => {
             vendorId: "vendor-hpe-aruba",
             contractEndDate: null,
             lastVerifiedDate: null,
+            value: null,
             notes: "",
           },
         ],

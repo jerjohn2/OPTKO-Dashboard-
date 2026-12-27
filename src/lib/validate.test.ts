@@ -32,7 +32,7 @@ describe("previewImport", () => {
 
   it("rejects a bad shape without rewriting numbers", () => {
     expect(previewImport(null).ok).toBe(false);
-    expect(previewImport({ schemaVersion: 2 }).errors[0]).toMatch(/version 2/);
+    expect(previewImport({ schemaVersion: 99 }).errors[0]).toMatch(/version 99/);
     const sample = clone(buildSampleData(today)) as unknown as {
       plays: Array<Record<string, unknown>>;
       settings: { thresholds: Record<string, number> };

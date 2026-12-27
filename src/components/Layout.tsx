@@ -5,8 +5,11 @@ import { ROUTES, parseLocation, type RouteId } from "../routes";
 import { useWorkspace } from "../state/WorkspaceContext";
 import { AttackCardPage } from "../pages/AttackCardPage";
 import { BoardPage } from "../pages/BoardPage";
+import { CompetitorPage } from "../pages/CompetitorPage";
+import { DefensePage } from "../pages/DefensePage";
 import { FootprintPage } from "../pages/FootprintPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
+import { TimelinePage } from "../pages/TimelinePage";
 import { SettingsPage } from "../pages/SettingsPage";
 
 export function Layout() {
@@ -78,6 +81,12 @@ export function Layout() {
             <FootprintPage />
           ) : current.id === "card" ? (
             <AttackCardPage />
+          ) : current.id === "timeline" ? (
+            <TimelinePage />
+          ) : current.id === "competitor" ? (
+            <CompetitorPage />
+          ) : current.id === "defense" ? (
+            <DefensePage />
           ) : (
             <PlaceholderPage route={current.id} />
           )}

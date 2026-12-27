@@ -101,7 +101,7 @@ export function TimelinePage() {
         </button>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
+      <div className="filters mt-5 grid gap-3 md:grid-cols-3">
         <label className="text-sm font-semibold">
           Account
           <select className={inputClass} value={accountId} onChange={(event) => setAccountId(event.target.value)}>

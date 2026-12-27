@@ -38,16 +38,17 @@ export function BoardPage() {
       </p>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Open plays" value={String(visible.length)} />
-        <Kpi label="Pipeline value" value={formatDollars(value)} />
-        <Kpi label="Attack Now" value={String(counts["Attack Now"])} />
-        <Kpi label="Stalled" value={String(stalled.length)} />
+        <Kpi label="Open plays" value={String(visible.length)} tone="blue" />
+        <Kpi label="Pipeline value" value={formatDollars(value)} tone="hold" />
+        <Kpi label="Attack Now" value={String(counts["Attack Now"])} tone="attack" />
+        <Kpi label="Stalled" value={String(stalled.length)} tone="develop" />
       </div>
-      <p className="mt-2 text-sm text-stone-700 dark:text-stone-300">
-        Develop {counts.Develop} · Plant the Flag {counts["Plant the Flag"]}
+      <p className="mt-3 flex flex-wrap gap-2 text-sm text-stone-700 dark:text-stone-300">
+        <span className="band band-develop">Develop {counts.Develop}</span>
+        <span className="band band-plant">Plant the Flag {counts["Plant the Flag"]}</span>
       </p>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-5">
+      <div className="filters mt-5 grid gap-3 md:grid-cols-5">
         <label className="text-sm font-semibold">
           Search
           <input className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -98,13 +99,16 @@ export function BoardPage() {
         {stalled.length === 0 ? (
           <p className="mt-2 text-sm">No stalled plays in this view.</p>
         ) : (
-          <ul className="mt-2 space-y-2">
+          <ul className="mt-3 overflow-hidden rounded-2xl border border-amber-700/25 bg-white dark:border-amber-200/20 dark:bg-night-card">
             {stalled.map((row) => (
-              <li key={row.play.id}>
-                <a className="block rounded-md border border-amber-700/40 bg-amber-50 px-3 py-2 text-sm text-amber-950 dark:bg-amber-950/40 dark:text-amber-100" href={`#/card/${encodeURIComponent(row.play.id)}`}>
-                  <span className="font-semibold">{row.play.name}</span>
-                  <span className="mt-1 block">
-                    {accountName(row.play.accountId)} · {row.reasons.length} stall {row.reasons.length === 1 ? "reason" : "reasons"}
+              <li key={row.play.id} className="border-b border-amber-700/15 last:border-b-0 dark:border-amber-200/10">
+                <a className="flex items-center justify-between gap-4 border-l-[3px] border-l-[#b2650c] px-3 py-2.5 text-sm hover:bg-amber-50 dark:hover:bg-amber-950/30" href={`#/card/${encodeURIComponent(row.play.id)}`}>
+                  <span>
+                    <span className="font-semibold">{row.play.name}</span>
+                    <span className="mt-0.5 block text-xs text-stone-600 dark:text-stone-300">{accountName(row.play.accountId)}</span>
+                  </span>
+                  <span className="band band-develop shrink-0">
+                    {row.reasons.length} {row.reasons.length === 1 ? "reason" : "reasons"}
                   </span>
                 </a>
               </li>
@@ -147,7 +151,9 @@ export function BoardPage() {
                     </div>
                   </td>
                   <td className="px-3 py-3 font-semibold">{row.attackScore}</td>
-                  <td className="px-3 py-3">{row.band}</td>
+                  <td className="px-3 py-3">
+                    <Band band={row.band} />
+                  </td>
                   <td className="px-3 py-3">{formatDollars(row.positionValue === 0 ? null : row.positionValue)}</td>
                   <td className="px-3 py-3">{row.play.status}</td>
                 </tr>
@@ -160,11 +166,17 @@ export function BoardPage() {
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, tone }: { label: string; value: string; tone: "blue" | "hold" | "attack" | "develop" }) {
+  const accent = tone === "attack" ? "border-t-[#b81d41]" : tone === "develop" ? "border-t-[#b2650c]" : tone === "hold" ? "border-t-[#087d5b]" : "border-t-[#1a6eb5]";
   return (
-    <div className="rounded-lg border border-line bg-white px-4 py-3 dark:border-night-line dark:bg-night-card">
-      <p className="text-xs font-semibold uppercase tracking-wide text-stone-600 dark:text-stone-300">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+    <div className={`rounded-2xl border border-line border-t-[3px] bg-white px-4 py-3.5 shadow-sm dark:border-night-line dark:bg-night-card ${accent}`}>
+      <p className="text-[11px] font-bold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">{label}</p>
+      <p className="mt-1 text-[1.7rem] leading-none font-bold tracking-[-0.04em]">{value}</p>
     </div>
   );
+}
+
+function Band({ band }: { band: string }) {
+  const tone = band === "Attack Now" ? "band-attack" : band === "Develop" ? "band-develop" : band === "Plant the Flag" ? "band-plant" : "band-neutral";
+  return <span className={`band ${tone}`}>{band}</span>;
 }

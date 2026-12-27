@@ -164,7 +164,7 @@ export function FootprintPage() {
         </button>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-3">
+      <div className="filters mt-5 grid gap-3 md:grid-cols-3">
         <label className="text-sm font-semibold">
           Search accounts
           <input className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />

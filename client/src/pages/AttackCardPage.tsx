@@ -201,14 +201,16 @@ export function AttackCardPage() {
             ))}
           </div>
         </div>
-        <div className="rounded-lg border border-line bg-pine-soft p-4 dark:border-night-line dark:bg-night">
-          <p className="text-sm font-semibold">Live score</p>
-          <p className="mt-2 text-4xl font-semibold tracking-tight">{attack.attackScore}</p>
-          <p className="mt-1 text-sm">
+        <div className="score-card">
+          <p className="text-[11px] font-bold tracking-[0.08em] text-white/60 uppercase">Live score</p>
+          <p className="mt-2 text-5xl leading-none font-bold tracking-[-0.05em]">{attack.attackScore}</p>
+          <p className="mt-2 text-sm text-white/75">
             {play.vulnerability} × {play.access} × {play.prize}
           </p>
-          <p className="mt-3 text-lg font-semibold">{attack.band}</p>
-          <p className="mt-2 text-xs leading-5">The score is calculated here. It is not stored as its own number.</p>
+          <p className="mt-4">
+            <BandName band={attack.band} />
+          </p>
+          <p className="mt-3 text-xs leading-5 text-white/60">Calculated on this card. The number itself is not stored.</p>
         </div>
       </section>
 
@@ -697,6 +699,11 @@ function TextField({ label, value, onChange }: { label: string; value: string; o
       <textarea className={inputClass} rows={3} value={value} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
+}
+
+function BandName({ band }: { band: string }) {
+  const tone = band === "Attack Now" ? "band-attack" : band === "Develop" ? "band-develop" : band === "Plant the Flag" ? "band-plant" : "band-neutral";
+  return <span className={`band ${tone}`}>{band}</span>;
 }
 
 function usePlayId(): string | null {

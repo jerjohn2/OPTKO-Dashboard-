@@ -4,6 +4,7 @@ import { todayLocal } from "../lib/dates";
 import { ROUTES, parseLocation, type RouteId } from "../routes";
 import { useWorkspace } from "../state/WorkspaceContext";
 import { AttackCardPage } from "../pages/AttackCardPage";
+import { BoardPage } from "../pages/BoardPage";
 import { FootprintPage } from "../pages/FootprintPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { SettingsPage } from "../pages/SettingsPage";
@@ -69,6 +70,8 @@ export function Layout() {
           ) : null}
           {!ready || !current ? (
             <p>Opening the workspace saved in this browser…</p>
+          ) : current.id === "board" ? (
+            <BoardPage />
           ) : current.id === "settings" ? (
             <SettingsPage />
           ) : current.id === "footprint" ? (

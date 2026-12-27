@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -32,6 +32,21 @@ jobs:
         run: npm ci
       - name: Build the site
         run: npm run typecheck && npx vite build --base /OPTKO-Dashboard-/
+      - name: Copy the built site to the repository root
+        run: |
+          rm -rf assets
+          cp dist/index.html index.html
+          cp -a dist/assets assets
+          cp dist/favicon.svg favicon.svg
+          git add index.html assets favicon.svg
+          if git diff --cached --quiet; then
+            echo "The published files already match this build."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update the published site [skip ci]"
+            git push
+          fi
       - name: Upload the built site
         uses: actions/upload-pages-artifact@v3
         with:

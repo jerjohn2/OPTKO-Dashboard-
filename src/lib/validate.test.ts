@@ -32,7 +32,7 @@ describe("previewImport", () => {
 
   it("rejects a bad shape without rewriting numbers", () => {
     expect(previewImport(null).ok).toBe(false);
-    expect(previewImport({ schemaVersion: 2 }).errors[0]).toMatch(/version 2/);
+    expect(previewImport({ schemaVersion: 99 }).errors[0]).toMatch(/version 99/);
     const sample = clone(buildSampleData(today)) as unknown as {
       plays: Array<Record<string, unknown>>;
       settings: { thresholds: Record<string, number> };
@@ -49,6 +49,43 @@ describe("previewImport", () => {
     const badThreshold = previewImport(sample);
     expect(badThreshold.ok).toBe(false);
     expect(badThreshold.errors.join(" ")).toMatch(/higher than the Develop cutoff/);
+  });
+
+  it("fills a missing outcome reason from an older backup and rejects a closed play without one", () => {
+    const older = clone(buildSampleData(today)) as unknown as {
+      schemaVersion: number;
+      plays: Array<Record<string, unknown>>;
+    };
+    older.schemaVersion = 2;
+    for (const play of older.plays) delete play.outcomeReason;
+    const preview = previewImport(older);
+    expect(preview.ok).toBe(true);
+    if (!preview.ok) return;
+    expect(preview.data.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(preview.data.plays.every((play) => play.outcomeReason === "")).toBe(true);
+
+    const closed = clone(buildSampleData(today)) as unknown as { plays: Array<Record<string, unknown>> };
+    const first = closed.plays[0];
+    expect(first).toBeDefined();
+    if (!first) return;
+    first.status = "Won";
+    first.outcomeReason = "   ";
+    const rejected = previewImport(closed);
+    expect(rejected.ok).toBe(false);
+    expect(rejected.errors.join(" ")).toMatch(/outcome reason is required/);
+  });
+
+  it("fills missing Category 2 dollars when an older backup has none", () => {
+    const older = clone(buildSampleData(today)) as unknown as {
+      schemaVersion: number;
+      erateRecords: Array<Record<string, unknown>>;
+    };
+    older.schemaVersion = 3;
+    for (const record of older.erateRecords) delete record.availableDollars;
+    const preview = previewImport(older);
+    expect(preview.ok).toBe(true);
+    if (!preview.ok) return;
+    expect(preview.data.erateRecords.every((record) => record.availableDollars === null)).toBe(true);
   });
 
   it("rejects a dangling account reference", () => {

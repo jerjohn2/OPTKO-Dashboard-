@@ -1,9 +1,15 @@
 import { useEffect, useState } from "react";
 import { backupIsDue } from "../lib/alerts";
 import { todayLocal } from "../lib/dates";
-import { ROUTES, routeFromHash, type RouteId } from "../routes";
+import { ROUTES, parseLocation, type RouteId } from "../routes";
 import { useWorkspace } from "../state/WorkspaceContext";
-import { PlaceholderPage } from "../pages/PlaceholderPage";
+import { AttackCardPage } from "../pages/AttackCardPage";
+import { BoardPage } from "../pages/BoardPage";
+import { CompetitorPage } from "../pages/CompetitorPage";
+import { DefensePage } from "../pages/DefensePage";
+import { FootprintPage } from "../pages/FootprintPage";
+import { ManagerPage } from "../pages/ManagerPage";
+import { TimelinePage } from "../pages/TimelinePage";
 import { SettingsPage } from "../pages/SettingsPage";
 
 export function Layout() {
@@ -25,8 +31,8 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <div className="mx-auto grid min-h-screen max-w-[1440px] md:grid-cols-[15.5rem_minmax(0,1fr)]">
-        <aside className="bg-pine text-white md:min-h-screen">
+      <div className="app-shell mx-auto grid min-h-screen max-w-[1440px] md:grid-cols-[15.5rem_minmax(0,1fr)]">
+        <aside className="no-print bg-pine text-white md:min-h-screen">
           <div className="px-5 py-6">
             <p className="text-lg font-semibold tracking-wide">OPTKO</p>
             <p className="mt-1 text-sm text-white/80">Takeout workspace</p>
@@ -67,10 +73,22 @@ export function Layout() {
           ) : null}
           {!ready || !current ? (
             <p>Opening the workspace saved in this browser…</p>
+          ) : current.id === "board" ? (
+            <BoardPage />
           ) : current.id === "settings" ? (
             <SettingsPage />
+          ) : current.id === "footprint" ? (
+            <FootprintPage />
+          ) : current.id === "card" ? (
+            <AttackCardPage />
+          ) : current.id === "timeline" ? (
+            <TimelinePage />
+          ) : current.id === "competitor" ? (
+            <CompetitorPage />
+          ) : current.id === "defense" ? (
+            <DefensePage />
           ) : (
-            <PlaceholderPage route={current.id} />
+            <ManagerPage />
           )}
         </main>
       </div>
@@ -79,17 +97,17 @@ export function Layout() {
 }
 
 function useRoute(): RouteId {
-  const [route, setRoute] = useState<RouteId>(() => routeFromHash(window.location.hash) ?? "board");
+  const [route, setRoute] = useState<RouteId>(() => parseLocation(window.location.hash)?.route ?? "board");
 
   useEffect(() => {
     function sync() {
-      const next = routeFromHash(window.location.hash);
+      const next = parseLocation(window.location.hash);
       if (!next) {
         window.history.replaceState(null, "", "#/board");
         setRoute("board");
         return;
       }
-      setRoute(next);
+      setRoute(next.route);
     }
     sync();
     window.addEventListener("hashchange", sync);

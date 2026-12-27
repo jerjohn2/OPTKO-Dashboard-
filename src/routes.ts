@@ -11,7 +11,20 @@ export const ROUTES = [
 
 export type RouteId = (typeof ROUTES)[number]["id"];
 
+export interface AppLocation {
+  route: RouteId;
+  playId: string | null;
+}
+
+export function parseLocation(hash: string): AppLocation | null {
+  const body = hash.replace(/^#\/?/, "");
+  if (body === "") return { route: "board", playId: null };
+  const [name, extra] = body.split("/");
+  const route = ROUTES.find((item) => item.id === name);
+  if (!route || !name) return null;
+  return { route: route.id, playId: route.id === "card" && extra ? decodeURIComponent(extra) : null };
+}
+
 export function routeFromHash(hash: string): RouteId | null {
-  const match = ROUTES.find((route) => route.hash === hash);
-  return match ? match.id : null;
+  return parseLocation(hash)?.route ?? null;
 }

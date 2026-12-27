@@ -34,3 +34,15 @@ export function missingActiveGateFields(play: ActiveGateInput): ActiveGateField[
 export function canMoveToActive(play: ActiveGateInput): boolean {
   return missingActiveGateFields(play).length === 0;
 }
+
+export const ACTIVE_GATE_LABELS: Record<ActiveGateField, string> = {
+  costOfStatusQuo: "Cost of the status quo",
+  challengerInsight: "Challenger insight",
+  whyWeWouldLose: "Why we would lose",
+  nextMove: "Next move",
+  nextMoveDate: "Next move date",
+};
+
+export function requiresOutcomeReason(status: string): boolean {
+  return status === "Won" || status === "Lost";
+}

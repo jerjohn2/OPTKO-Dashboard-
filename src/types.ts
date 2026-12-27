@@ -1,6 +1,6 @@
 /** Calendar dates are YYYY-MM-DD strings. Parse them as local dates, never as UTC. */
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 4;
 
 /** IndexedDB database version. The document schemaVersion travels with exports. */
 export const INDEXEDDB_VERSION = 1;
@@ -16,7 +16,7 @@ export const SEGMENTS = [
 
 export type Segment = (typeof SEGMENTS)[number];
 
-export const PLAY_STATUSES = ["Identified", "Qualifying", "Active", "Parked"] as const;
+export const PLAY_STATUSES = ["Identified", "Qualifying", "Active", "Parked", "Won", "Lost"] as const;
 
 export type PlayStatus = (typeof PLAY_STATUSES)[number];
 
@@ -109,6 +109,8 @@ export interface Position {
   vendorId: string;
   contractEndDate: string | null;
   lastVerifiedDate: string | null;
+  /** Whole dollars entered by the user. Empty means no value yet. */
+  value: number | null;
   notes: string;
 }
 
@@ -130,6 +132,8 @@ export interface Meddpicc {
 export interface Play {
   id: string;
   accountId: string;
+  /** Footprint row this play started from, when it has one. */
+  positionId: string | null;
   name: string;
   status: PlayStatus;
   vendorId: string | null;
@@ -142,6 +146,8 @@ export interface Play {
   nextMove: string;
   nextMoveDate: string | null;
   createdDate: string;
+  /** Required when status is Won or Lost. Blank otherwise. */
+  outcomeReason: string;
   meddpicc: Meddpicc;
 }
 
@@ -180,6 +186,8 @@ export interface ErateRecord {
   category: ErateCategory;
   status: ErateStatus;
   windowDate: string | null;
+  /** Whole Category 2 dollars still available. Empty when this record is not a dollar figure. */
+  availableDollars: number | null;
   notes: string;
 }
 

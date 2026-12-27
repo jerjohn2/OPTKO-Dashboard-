@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { CsvImportPanel } from "../components/CsvImportPanel";
 import { Dialog } from "../components/Dialog";
 import { backupIsDue } from "../lib/alerts";
 import { todayLocal } from "../lib/dates";
@@ -173,6 +174,8 @@ export function SettingsPage() {
           </div>
         </fieldset>
       </section>
+
+      <CsvImportPanel />
 
       <section aria-labelledby="samples-heading" className="rounded-lg border border-line bg-white p-5 dark:border-night-line dark:bg-night-card">
         <h2 id="samples-heading" className="text-lg font-semibold">

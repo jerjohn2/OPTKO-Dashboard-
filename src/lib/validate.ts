@@ -76,9 +76,10 @@ export function previewImport(value: unknown): ImportPreview {
     return fail();
   }
 
-  if (value.schemaVersion !== SCHEMA_VERSION) {
+  const readableSchemas = new Set([1, 2, 3, SCHEMA_VERSION]);
+  if (!readableSchemas.has(value.schemaVersion as number)) {
     errors.push(
-      `This file uses schema version ${String(value.schemaVersion)}. This app reads version ${SCHEMA_VERSION}.`,
+      `This file uses schema version ${String(value.schemaVersion)}. This app reads versions 1 through ${SCHEMA_VERSION}.`,
     );
     return fail();
   }
@@ -88,7 +89,8 @@ export function previewImport(value: unknown): ImportPreview {
   const vendorIds = new Set((vendors ?? []).map((vendor) => vendor.id));
   const accountIds = new Set((accounts ?? []).map((account) => account.id));
   const positions = readPositions(value.positions, errors, accountIds, vendorIds);
-  const plays = readPlays(value.plays, errors, accountIds, vendorIds);
+  const positionAccounts = new Map((positions ?? []).map((position) => [position.id, position.accountId]));
+  const plays = readPlays(value.plays, errors, accountIds, vendorIds, positionAccounts);
   const playIds = new Set((plays ?? []).map((play) => play.id));
   const triggers = readTriggers(value.triggers, errors, accountIds, playIds);
   const activities = readActivities(value.activities, errors, accountIds, playIds);
@@ -234,11 +236,12 @@ function readPositions(
     const vendorId = readRef(row.vendorId, vendorIds, `${label} vendor`, errors);
     const contractEndDate = readOptionalDate(row.contractEndDate, `${label} contract end`, errors);
     const lastVerifiedDate = readOptionalDate(row.lastVerifiedDate, `${label} last verified`, errors);
+    const positionValue = readMoney(row.value, `${label} value`, errors);
     const notes = readText(row.notes, `${label} notes`, errors);
-    if (!id || !accountId || !domain || !vendorId || contractEndDate === undefined || lastVerifiedDate === undefined || notes === null) {
+    if (!id || !accountId || !domain || !vendorId || contractEndDate === undefined || lastVerifiedDate === undefined || positionValue === undefined || notes === null) {
       return null;
     }
-    return { id, accountId, domain, vendorId, contractEndDate, lastVerifiedDate, notes };
+    return { id, accountId, domain, vendorId, contractEndDate, lastVerifiedDate, value: positionValue, notes };
   });
 }
 
@@ -247,10 +250,12 @@ function readPlays(
   errors: string[],
   accountIds: Set<string>,
   vendorIds: Set<string>,
+  positionAccounts: Map<string, string>,
 ): Play[] | null {
   return readCollection(value, "Plays", errors, (row, label) => {
     const id = readId(row.id, label, errors);
     const accountId = readRef(row.accountId, accountIds, `${label} account`, errors);
+    const positionId = readMaybePosition(row.positionId, positionAccounts, accountId, `${label} position`, errors);
     const name = readName(row.name, `${label} name`, errors);
     const status = readEnum(row.status, PLAY_STATUSES, `${label} status`, errors);
     const vendorId = readOptionalRef(row.vendorId, vendorIds, `${label} vendor`, errors);
@@ -263,10 +268,12 @@ function readPlays(
     const nextMove = readText(row.nextMove, `${label} next move`, errors);
     const nextMoveDate = readOptionalDate(row.nextMoveDate, `${label} next move date`, errors);
     const createdDate = readDate(row.createdDate, `${label} created date`, errors);
+    const outcomeReason = readOutcome(row.outcomeReason, status, label, errors);
     const meddpicc = readMeddpicc(row.meddpicc, label, errors);
     if (
       !id ||
       !accountId ||
+      positionId === undefined ||
       name === null ||
       !status ||
       vendorId === undefined ||
@@ -279,6 +286,7 @@ function readPlays(
       nextMove === null ||
       nextMoveDate === undefined ||
       !createdDate ||
+      outcomeReason === undefined ||
       !meddpicc
     ) {
       return null;
@@ -286,6 +294,7 @@ function readPlays(
     return {
       id,
       accountId,
+      positionId,
       name,
       status,
       vendorId,
@@ -298,6 +307,7 @@ function readPlays(
       nextMove,
       nextMoveDate,
       createdDate,
+      outcomeReason,
       meddpicc,
     };
   });
@@ -374,11 +384,12 @@ function readErate(
     const category = readEnum(row.category, ERATE_CATEGORIES, `${label} category`, errors);
     const status = readEnum(row.status, ERATE_STATUSES, `${label} status`, errors);
     const windowDate = readOptionalDate(row.windowDate, `${label} window date`, errors);
+    const availableDollars = readMoney(row.availableDollars, `${label} available dollars`, errors);
     const notes = readText(row.notes, `${label} notes`, errors);
-    if (!id || !accountId || fundingYear === null || !category || !status || windowDate === undefined || notes === null) {
+    if (!id || !accountId || fundingYear === null || !category || !status || windowDate === undefined || availableDollars === undefined || notes === null) {
       return null;
     }
-    return { id, accountId, fundingYear, category, status, windowDate, notes };
+    return { id, accountId, fundingYear, category, status, windowDate, availableDollars, notes };
   });
 }
 
@@ -505,6 +516,31 @@ function readText(value: unknown, label: string, errors: string[]): string | nul
   return value;
 }
 
+function readOutcome(
+  value: unknown,
+  status: string | null,
+  label: string,
+  errors: string[],
+): string | undefined {
+  const closed = status === "Won" || status === "Lost";
+  if (value === undefined) {
+    if (closed) {
+      errors.push(`${label} outcome reason is required when the play is ${status}.`);
+      return undefined;
+    }
+    return "";
+  }
+  if (typeof value !== "string") {
+    errors.push(`${label} outcome reason must be text.`);
+    return undefined;
+  }
+  if (closed && value.trim() === "") {
+    errors.push(`${label} outcome reason is required when the play is ${status}.`);
+    return undefined;
+  }
+  return value;
+}
+
 function readName(value: unknown, label: string, errors: string[]): string | null {
   const text = readText(value, label, errors);
   if (text === null) return null;
@@ -528,6 +564,34 @@ function readOptionalDate(value: unknown, label: string, errors: string[]): stri
   if (typeof value === "string" && isIsoDate(value)) return value;
   errors.push(`${label} must be a YYYY-MM-DD date or null.`);
   return undefined;
+}
+
+function readMoney(value: unknown, label: string, errors: string[]): number | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    errors.push(`${label} must be a whole dollar amount, or empty. The app will not convert or rewrite it.`);
+    return undefined;
+  }
+  return value;
+}
+
+function readMaybePosition(
+  value: unknown,
+  positionAccounts: Map<string, string>,
+  accountId: string | null,
+  label: string,
+  errors: string[],
+): string | null | undefined {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || !positionAccounts.has(value)) {
+    errors.push(`${label} does not match a footprint row in this file.`);
+    return undefined;
+  }
+  if (accountId && positionAccounts.get(value) !== accountId) {
+    errors.push(`${label} belongs to a different account.`);
+    return undefined;
+  }
+  return value;
 }
 
 function readScore(value: unknown, label: string, errors: string[]): number | null {

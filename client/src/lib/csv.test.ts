@@ -136,4 +136,32 @@ describe("csv import", () => {
     );
     expect(duplicate.rows[0]?.errors.join(" ")).toMatch(/already has Category 2/);
   });
+
+  it("accepts Compute, Observability, and IOT as footprint areas", () => {
+    const data = createEmptyWorkspace();
+    data.accounts.push({
+      id: "acct-1",
+      name: "Fictional Example District",
+      segment: "K-12",
+      locality: "",
+      notes: "",
+      createdDate: today,
+    });
+    const headers = ["Account", "Domain", "Vendor", "Value"];
+    const mapping = suggestMapping(headers, CSV_FIELDS.positions);
+    const result = applyCsvImport(
+      "positions",
+      headers,
+      [
+        ["Fictional Example District", "Compute", "Dell", "1000"],
+        ["Fictional Example District", "Observability", "Datadog", "2000"],
+        ["Fictional Example District", "IOT", "Cisco", "3000"],
+      ],
+      mapping,
+      data,
+      today,
+    );
+    expect(result.imported).toBe(3);
+    expect(result.data.positions.map((position) => position.domain)).toEqual(["Compute", "Observability", "IOT"]);
+  });
 });

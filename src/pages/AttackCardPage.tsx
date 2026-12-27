@@ -14,6 +14,7 @@ import {
   PLAY_STATUSES,
   type Activity,
   type ActivityKind,
+  type ErateRecord,
   type Meddpicc,
   type Play,
   type PlayStatus,
@@ -293,6 +294,38 @@ export function AttackCardPage() {
           />
         </label>
       </section>
+
+      {account?.segment === "K-12" ? (
+        <Category2Dollars
+          records={data.erateRecords.filter((record) => record.accountId === play.accountId && record.category === "Category 2")}
+          onChange={(recordId, availableDollars) =>
+            update((current) => ({
+              ...current,
+              erateRecords: current.erateRecords.map((record) =>
+                record.id === recordId ? { ...record, availableDollars } : record,
+              ),
+            }))
+          }
+          onAdd={(fundingYear, availableDollars) =>
+            update((current) => ({
+              ...current,
+              erateRecords: [
+                ...current.erateRecords,
+                {
+                  id: crypto.randomUUID(),
+                  accountId: play.accountId,
+                  fundingYear,
+                  category: "Category 2",
+                  status: "Planning",
+                  windowDate: null,
+                  availableDollars,
+                  notes: "",
+                },
+              ],
+            }))
+          }
+        />
+      ) : null}
 
       {gateMissing.length > 0 ? (
         <div role="alert" className="mt-4 rounded-md border border-red-800/30 bg-red-50 px-3 py-2 text-sm text-red-950 dark:bg-red-950/40 dark:text-red-100">
@@ -585,6 +618,75 @@ function PlayList({
         </li>
       ))}
     </ul>
+  );
+}
+
+function Category2Dollars({
+  records,
+  onChange,
+  onAdd,
+}: {
+  records: ErateRecord[];
+  onChange: (recordId: string, dollars: number) => void;
+  onAdd: (year: number, dollars: number) => void;
+}) {
+  const [year, setYear] = useState(String(new Date().getFullYear()));
+  const [dollars, setDollars] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const total = records.reduce((sum, record) => sum + (record.availableDollars ?? 0), 0);
+  const hasAmount = records.some((record) => record.availableDollars !== null);
+
+  return (
+    <section className="mt-5" aria-labelledby="c2-heading">
+      <h2 id="c2-heading" className="text-lg font-semibold">
+        E-Rate Category 2
+      </h2>
+      <p className="mt-1 text-sm">Available dollars: {hasAmount ? formatDollars(total) : "none stored"}.</p>
+      <ul className="mt-3 space-y-2">
+        {records.map((record) => (
+          <li key={record.id} className="text-sm">
+            <label className="font-semibold">
+              {record.fundingYear} · {record.status}
+              <input
+                className={inputClass}
+                inputMode="numeric"
+                value={record.availableDollars ?? ""}
+                onChange={(event) => {
+                  if (!/^\d+$/.test(event.target.value)) return;
+                  onChange(record.id, Number(event.target.value));
+                }}
+              />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-3 grid gap-3 md:grid-cols-[8rem_12rem_auto] md:items-end">
+        <label className="text-sm font-semibold">
+          Funding year
+          <input className={inputClass} value={year} onChange={(event) => setYear(event.target.value)} />
+        </label>
+        <label className="text-sm font-semibold">
+          Available dollars
+          <input className={inputClass} inputMode="numeric" value={dollars} onChange={(event) => setDollars(event.target.value)} />
+        </label>
+        <button
+          type="button"
+          className={buttonClass}
+          onClick={() => {
+            if (!/^\d{4}$/.test(year) || !/^\d+$/.test(dollars)) {
+              setError("Enter a four-digit year and a whole dollar amount.");
+              return;
+            }
+            setError(null);
+            onAdd(Number(year), Number(dollars));
+            setDollars("");
+          }}
+        >
+          Add C2 year
+        </button>
+      </div>
+      {error ? <p role="alert" className="mt-2 text-sm text-red-800 dark:text-red-200">{error}</p> : null}
+    </section>
   );
 }
 

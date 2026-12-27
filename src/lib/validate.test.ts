@@ -75,6 +75,19 @@ describe("previewImport", () => {
     expect(rejected.errors.join(" ")).toMatch(/outcome reason is required/);
   });
 
+  it("fills missing Category 2 dollars when an older backup has none", () => {
+    const older = clone(buildSampleData(today)) as unknown as {
+      schemaVersion: number;
+      erateRecords: Array<Record<string, unknown>>;
+    };
+    older.schemaVersion = 3;
+    for (const record of older.erateRecords) delete record.availableDollars;
+    const preview = previewImport(older);
+    expect(preview.ok).toBe(true);
+    if (!preview.ok) return;
+    expect(preview.data.erateRecords.every((record) => record.availableDollars === null)).toBe(true);
+  });
+
   it("rejects a dangling account reference", () => {
     const sample = clone(buildSampleData(today)) as unknown as { plays: Array<{ accountId: string }> };
     const play = sample.plays[0];

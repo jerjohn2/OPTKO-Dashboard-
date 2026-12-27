@@ -76,9 +76,10 @@ export function previewImport(value: unknown): ImportPreview {
     return fail();
   }
 
-  if (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== SCHEMA_VERSION) {
+  const readableSchemas = new Set([1, 2, 3, SCHEMA_VERSION]);
+  if (!readableSchemas.has(value.schemaVersion as number)) {
     errors.push(
-      `This file uses schema version ${String(value.schemaVersion)}. This app reads versions 1, 2, and ${SCHEMA_VERSION}.`,
+      `This file uses schema version ${String(value.schemaVersion)}. This app reads versions 1 through ${SCHEMA_VERSION}.`,
     );
     return fail();
   }
@@ -383,11 +384,12 @@ function readErate(
     const category = readEnum(row.category, ERATE_CATEGORIES, `${label} category`, errors);
     const status = readEnum(row.status, ERATE_STATUSES, `${label} status`, errors);
     const windowDate = readOptionalDate(row.windowDate, `${label} window date`, errors);
+    const availableDollars = readMoney(row.availableDollars, `${label} available dollars`, errors);
     const notes = readText(row.notes, `${label} notes`, errors);
-    if (!id || !accountId || fundingYear === null || !category || !status || windowDate === undefined || notes === null) {
+    if (!id || !accountId || fundingYear === null || !category || !status || windowDate === undefined || availableDollars === undefined || notes === null) {
       return null;
     }
-    return { id, accountId, fundingYear, category, status, windowDate, notes };
+    return { id, accountId, fundingYear, category, status, windowDate, availableDollars, notes };
   });
 }
 

@@ -8,7 +8,7 @@ import { BoardPage } from "../pages/BoardPage";
 import { CompetitorPage } from "../pages/CompetitorPage";
 import { DefensePage } from "../pages/DefensePage";
 import { FootprintPage } from "../pages/FootprintPage";
-import { PlaceholderPage } from "../pages/PlaceholderPage";
+import { ManagerPage } from "../pages/ManagerPage";
 import { TimelinePage } from "../pages/TimelinePage";
 import { SettingsPage } from "../pages/SettingsPage";
 
@@ -88,7 +88,7 @@ export function Layout() {
           ) : current.id === "defense" ? (
             <DefensePage />
           ) : (
-            <PlaceholderPage route={current.id} />
+            <ManagerPage />
           )}
         </main>
       </div>

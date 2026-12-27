@@ -1,6 +1,6 @@
 /** Calendar dates are YYYY-MM-DD strings. Parse them as local dates, never as UTC. */
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /** IndexedDB database version. The document schemaVersion travels with exports. */
 export const INDEXEDDB_VERSION = 1;
@@ -186,6 +186,8 @@ export interface ErateRecord {
   category: ErateCategory;
   status: ErateStatus;
   windowDate: string | null;
+  /** Whole Category 2 dollars still available. Empty when this record is not a dollar figure. */
+  availableDollars: number | null;
   notes: string;
 }
 

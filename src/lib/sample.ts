@@ -312,7 +312,8 @@ export function buildSampleData(today: string): WorkspaceData {
       category: "Category 2",
       status: "Planning",
       windowDate: day(15),
-      notes: "Fictional internal planning date. No funding amounts are stored.",
+      availableDollars: 480000,
+      notes: "Fictional Category 2 dollars still available for the sample district.",
     },
     {
       id: "erate-lakeshore",
@@ -321,7 +322,8 @@ export function buildSampleData(today: string): WorkspaceData {
       category: "Category 1",
       status: "Filed",
       windowDate: day(120),
-      notes: "Fictional filing status for the sample district.",
+      availableDollars: null,
+      notes: "Fictional filing status for the sample district. Category 1 has no C2 dollars.",
     },
   ];
 

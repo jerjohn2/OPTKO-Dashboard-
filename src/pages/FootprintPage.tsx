@@ -46,6 +46,7 @@ export function FootprintPage() {
   const [segment, setSegment] = useState<Segment | "all">("all");
   const [vendorId, setVendorId] = useState("all");
   const [staleOnly, setStaleOnly] = useState(false);
+  const [showC2, setShowC2] = useState(false);
   const [accountDraft, setAccountDraft] = useState<AccountDraft | null>(null);
   const [positionDraft, setPositionDraft] = useState<PositionDraft | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -64,6 +65,12 @@ export function FootprintPage() {
     [data.accounts, data.positions, filter],
   );
   const vendorName = (id: string) => data.vendors.find((vendor) => vendor.id === id)?.name ?? "Unknown vendor";
+  const category2Total = (accountId: string) => {
+    const amounts = data.erateRecords
+      .filter((record) => record.accountId === accountId && record.category === "Category 2" && record.availableDollars !== null)
+      .map((record) => record.availableDollars ?? 0);
+    return amounts.length === 0 ? null : amounts.reduce((sum, amount) => sum + amount, 0);
+  };
 
   function saveAccount() {
     if (!accountDraft) return;
@@ -157,7 +164,7 @@ export function FootprintPage() {
         </button>
       </div>
 
-      <div className="mt-5 grid gap-3 md:grid-cols-4">
+      <div className="mt-5 grid gap-3 md:grid-cols-3">
         <label className="text-sm font-semibold">
           Search accounts
           <input className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -188,6 +195,10 @@ export function FootprintPage() {
           <input type="checkbox" checked={staleOnly} onChange={(event) => setStaleOnly(event.target.checked)} />
           Stale intel only
         </label>
+        <label className="flex items-center gap-2 self-end pb-2 text-sm font-semibold">
+          <input type="checkbox" checked={showC2} onChange={(event) => setShowC2(event.target.checked)} />
+          Show C2 dollars
+        </label>
       </div>
 
       <div className="mt-5 overflow-x-auto rounded-lg border border-line bg-white dark:border-night-line dark:bg-night-card">
@@ -203,12 +214,17 @@ export function FootprintPage() {
                   {domain}
                 </th>
               ))}
+              {showC2 ? (
+                <th scope="col" className="px-3 py-2 font-semibold">
+                  C2 dollars
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>
             {accounts.length === 0 ? (
               <tr>
-                <td colSpan={DOMAINS.length + 1} className="px-3 py-6 text-stone-600 dark:text-stone-300">
+                <td colSpan={DOMAINS.length + 1 + (showC2 ? 1 : 0)} className="px-3 py-6 text-stone-600 dark:text-stone-300">
                   No accounts match these filters.
                 </td>
               </tr>
@@ -303,6 +319,7 @@ export function FootprintPage() {
                       </td>
                     );
                   })}
+                  {showC2 ? <td className="px-3 py-3">{formatDollars(category2Total(account.id))}</td> : null}
                 </tr>
               ))
             )}

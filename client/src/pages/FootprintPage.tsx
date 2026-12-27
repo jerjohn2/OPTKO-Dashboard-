@@ -202,7 +202,7 @@ export function FootprintPage() {
       </div>
 
       <div className="mt-5 overflow-x-auto rounded-lg border border-line bg-white dark:border-night-line dark:bg-night-card">
-        <table className="min-w-[1380px] w-full border-collapse text-left text-sm">
+        <table className="min-w-[1520px] w-full border-collapse text-left text-sm">
           <caption className="sr-only">Installed footprint by account and technology area</caption>
           <thead>
             <tr className="border-b border-line dark:border-night-line">

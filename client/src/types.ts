@@ -34,6 +34,7 @@ export const DOMAINS = [
   "Compute",
   "Observability",
   "IOT",
+  "Other",
 ] as const;
 
 export type Domain = (typeof DOMAINS)[number];

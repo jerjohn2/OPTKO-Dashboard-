@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+.env.*
+*.csv
+*.xlsx
+/data
+optko-backup*.json

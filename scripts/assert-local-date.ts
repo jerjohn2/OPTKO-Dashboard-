@@ -2,7 +2,7 @@
  * Run with TZ=America/Los_Angeles so a UTC date-only parse would land on the previous day.
  * `npm test` sets that timezone before starting Node.
  */
-import { parseLocalDate } from "../src/lib/dates.ts";
+import { parseLocalDate } from "../client/src/lib/dates.ts";
 
 const local = parseLocalDate("2026-07-04");
 if (

@@ -3,6 +3,11 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  root: "client",
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
+  },
   plugins: [react(), tailwindcss()],
   test: {
     environment: "node",

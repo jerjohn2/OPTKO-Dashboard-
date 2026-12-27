@@ -34,13 +34,15 @@ export function ManagerPage() {
       </div>
 
       <section className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Summary numbers">
-        <Stat label="Open plays" value={String(ranked.length)} />
-        <Stat label="Pipeline value" value={formatDollars(value)} />
-        <Stat label="Stalled" value={String(stalled.length)} />
-        <Stat label="Soon items" value={String(soon.length)} />
+        <Stat label="Open plays" value={String(ranked.length)} accent="border-t-[#1a6eb5]" />
+        <Stat label="Pipeline value" value={formatDollars(value)} accent="border-t-[#087d5b]" />
+        <Stat label="Stalled" value={String(stalled.length)} accent="border-t-[#b2650c]" />
+        <Stat label="Soon items" value={String(soon.length)} accent="border-t-[#1a6eb5]" />
       </section>
-      <p className="mt-3 text-sm">
-        Attack Now {counts["Attack Now"]} · Develop {counts.Develop} · Plant the Flag {counts["Plant the Flag"]}
+      <p className="mt-3 flex flex-wrap gap-2 text-sm">
+        <span className="band band-attack">Attack Now {counts["Attack Now"]}</span>
+        <span className="band band-develop">Develop {counts.Develop}</span>
+        <span className="band band-plant">Plant the Flag {counts["Plant the Flag"]}</span>
       </p>
 
       <section className="mt-6" aria-labelledby="manager-top">
@@ -125,11 +127,11 @@ export function ManagerPage() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, accent }: { label: string; value: string; accent: string }) {
   return (
-    <div className="rounded-lg border border-line px-4 py-3 dark:border-night-line">
-      <p className="text-xs font-semibold uppercase tracking-wide">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+    <div className={`rounded-2xl border border-line border-t-[3px] bg-white px-4 py-3.5 shadow-sm dark:border-night-line dark:bg-night-card ${accent}`}>
+      <p className="text-[11px] font-bold tracking-[0.08em] text-slate-500 uppercase dark:text-slate-400">{label}</p>
+      <p className="mt-1 text-[1.7rem] leading-none font-bold tracking-[-0.04em]">{value}</p>
     </div>
   );
 }

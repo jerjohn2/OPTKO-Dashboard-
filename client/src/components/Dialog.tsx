@@ -29,7 +29,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-ink/50 px-4 py-10"
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-[#0f172a]/45 px-4 py-10 backdrop-blur-[2px]"
       onMouseDown={onClose}
     >
       <div
@@ -38,7 +38,7 @@ export function Dialog({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-lg rounded-lg border border-line bg-white p-5 text-ink shadow-lg dark:border-night-line dark:bg-night-card dark:text-stone-100"
+        className="w-full max-w-lg rounded-2xl border border-line bg-white p-5 text-ink shadow-2xl dark:border-night-line dark:bg-night-card dark:text-stone-100"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <h2 id={titleId} className="text-lg font-semibold">

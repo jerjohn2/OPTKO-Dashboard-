@@ -76,9 +76,9 @@ export function previewImport(value: unknown): ImportPreview {
     return fail();
   }
 
-  if (value.schemaVersion !== 1 && value.schemaVersion !== SCHEMA_VERSION) {
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== SCHEMA_VERSION) {
     errors.push(
-      `This file uses schema version ${String(value.schemaVersion)}. This app reads versions 1 and ${SCHEMA_VERSION}.`,
+      `This file uses schema version ${String(value.schemaVersion)}. This app reads versions 1, 2, and ${SCHEMA_VERSION}.`,
     );
     return fail();
   }
@@ -267,6 +267,7 @@ function readPlays(
     const nextMove = readText(row.nextMove, `${label} next move`, errors);
     const nextMoveDate = readOptionalDate(row.nextMoveDate, `${label} next move date`, errors);
     const createdDate = readDate(row.createdDate, `${label} created date`, errors);
+    const outcomeReason = readOutcome(row.outcomeReason, status, label, errors);
     const meddpicc = readMeddpicc(row.meddpicc, label, errors);
     if (
       !id ||
@@ -284,6 +285,7 @@ function readPlays(
       nextMove === null ||
       nextMoveDate === undefined ||
       !createdDate ||
+      outcomeReason === undefined ||
       !meddpicc
     ) {
       return null;
@@ -304,6 +306,7 @@ function readPlays(
       nextMove,
       nextMoveDate,
       createdDate,
+      outcomeReason,
       meddpicc,
     };
   });
@@ -507,6 +510,31 @@ function readText(value: unknown, label: string, errors: string[]): string | nul
   if (typeof value !== "string") {
     errors.push(`${label} must be text.`);
     return null;
+  }
+  return value;
+}
+
+function readOutcome(
+  value: unknown,
+  status: string | null,
+  label: string,
+  errors: string[],
+): string | undefined {
+  const closed = status === "Won" || status === "Lost";
+  if (value === undefined) {
+    if (closed) {
+      errors.push(`${label} outcome reason is required when the play is ${status}.`);
+      return undefined;
+    }
+    return "";
+  }
+  if (typeof value !== "string") {
+    errors.push(`${label} outcome reason must be text.`);
+    return undefined;
+  }
+  if (closed && value.trim() === "") {
+    errors.push(`${label} outcome reason is required when the play is ${status}.`);
+    return undefined;
   }
   return value;
 }

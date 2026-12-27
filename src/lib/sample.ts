@@ -408,11 +408,12 @@ function med(partial: Partial<Meddpicc>): Meddpicc {
 }
 
 function play(
-  partial: Omit<Play, "positionId" | "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc"> &
-    Partial<Pick<Play, "positionId" | "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc">>,
+  partial: Omit<Play, "positionId" | "outcomeReason" | "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc"> &
+    Partial<Pick<Play, "positionId" | "outcomeReason" | "costOfStatusQuo" | "challengerInsight" | "whyWeWouldLose" | "meddpicc">>,
 ): Play {
   return {
     positionId: null,
+    outcomeReason: "",
     costOfStatusQuo: "",
     challengerInsight: "",
     whyWeWouldLose: "",

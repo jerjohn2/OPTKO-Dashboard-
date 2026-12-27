@@ -86,6 +86,7 @@ export function createPlayFromPosition(position: Position, accountName: string, 
     nextMove: "",
     nextMoveDate: null,
     createdDate: today,
+    outcomeReason: "",
     meddpicc: {
       metrics: "",
       economicBuyer: "",

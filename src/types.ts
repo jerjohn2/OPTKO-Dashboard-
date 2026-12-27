@@ -1,6 +1,6 @@
 /** Calendar dates are YYYY-MM-DD strings. Parse them as local dates, never as UTC. */
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** IndexedDB database version. The document schemaVersion travels with exports. */
 export const INDEXEDDB_VERSION = 1;
@@ -16,7 +16,7 @@ export const SEGMENTS = [
 
 export type Segment = (typeof SEGMENTS)[number];
 
-export const PLAY_STATUSES = ["Identified", "Qualifying", "Active", "Parked"] as const;
+export const PLAY_STATUSES = ["Identified", "Qualifying", "Active", "Parked", "Won", "Lost"] as const;
 
 export type PlayStatus = (typeof PLAY_STATUSES)[number];
 
@@ -146,6 +146,8 @@ export interface Play {
   nextMove: string;
   nextMoveDate: string | null;
   createdDate: string;
+  /** Required when status is Won or Lost. Blank otherwise. */
+  outcomeReason: string;
   meddpicc: Meddpicc;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canMoveToActive, missingActiveGateFields, type ActiveGateInput } from "./activeGate";
+import { canMoveToActive, missingActiveGateFields, requiresOutcomeReason, type ActiveGateInput } from "./activeGate";
 
 const ready: ActiveGateInput = {
   costOfStatusQuo: "The same sites fail every month.",
@@ -39,5 +39,12 @@ describe("missingActiveGateFields", () => {
     expect(missingActiveGateFields(play)).toEqual(["nextMoveDate"]);
     expect(canMoveToActive(play)).toBe(false);
     expect(JSON.stringify(play)).toBe(before);
+  });
+
+  it("asks for an outcome reason only when a play is won or lost", () => {
+    expect(requiresOutcomeReason("Won")).toBe(true);
+    expect(requiresOutcomeReason("Lost")).toBe(true);
+    expect(requiresOutcomeReason("Active")).toBe(false);
+    expect(requiresOutcomeReason("Parked")).toBe(false);
   });
 });

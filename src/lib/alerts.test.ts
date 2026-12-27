@@ -43,6 +43,7 @@ function play(overrides: Partial<Play> = {}): Play {
     nextMove: "Call the network director",
     nextMoveDate: "2026-06-20",
     createdDate: "2026-06-01",
+    outcomeReason: "",
     meddpicc: {
       metrics: "",
       economicBuyer: "",

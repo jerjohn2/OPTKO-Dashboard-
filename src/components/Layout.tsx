@@ -3,6 +3,7 @@ import { backupIsDue } from "../lib/alerts";
 import { todayLocal } from "../lib/dates";
 import { ROUTES, parseLocation, type RouteId } from "../routes";
 import { useWorkspace } from "../state/WorkspaceContext";
+import { AttackCardPage } from "../pages/AttackCardPage";
 import { FootprintPage } from "../pages/FootprintPage";
 import { PlaceholderPage } from "../pages/PlaceholderPage";
 import { SettingsPage } from "../pages/SettingsPage";
@@ -26,8 +27,8 @@ export function Layout() {
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <div className="mx-auto grid min-h-screen max-w-[1440px] md:grid-cols-[15.5rem_minmax(0,1fr)]">
-        <aside className="bg-pine text-white md:min-h-screen">
+      <div className="app-shell mx-auto grid min-h-screen max-w-[1440px] md:grid-cols-[15.5rem_minmax(0,1fr)]">
+        <aside className="no-print bg-pine text-white md:min-h-screen">
           <div className="px-5 py-6">
             <p className="text-lg font-semibold tracking-wide">OPTKO</p>
             <p className="mt-1 text-sm text-white/80">Takeout workspace</p>
@@ -72,6 +73,8 @@ export function Layout() {
             <SettingsPage />
           ) : current.id === "footprint" ? (
             <FootprintPage />
+          ) : current.id === "card" ? (
+            <AttackCardPage />
           ) : (
             <PlaceholderPage route={current.id} />
           )}

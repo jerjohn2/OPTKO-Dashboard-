@@ -31,7 +31,7 @@ function latestValidDate(dates: string[]): string | null {
  * An open play (Identified, Qualifying, or Active) is stalled when it has no
  * next move, an overdue next-move date, or no activity in the stall window.
  * With no activities, the window is counted from the play's creation date.
- * Parked plays are never stalled.
+ * Parked, Won, and Lost plays are never stalled.
  */
 export function stallReasons(input: StallInput): StallReason[] {
   if (!isOpenPlay(input.status)) return [];

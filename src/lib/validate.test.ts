@@ -51,6 +51,30 @@ describe("previewImport", () => {
     expect(badThreshold.errors.join(" ")).toMatch(/higher than the Develop cutoff/);
   });
 
+  it("fills a missing outcome reason from an older backup and rejects a closed play without one", () => {
+    const older = clone(buildSampleData(today)) as unknown as {
+      schemaVersion: number;
+      plays: Array<Record<string, unknown>>;
+    };
+    older.schemaVersion = 2;
+    for (const play of older.plays) delete play.outcomeReason;
+    const preview = previewImport(older);
+    expect(preview.ok).toBe(true);
+    if (!preview.ok) return;
+    expect(preview.data.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(preview.data.plays.every((play) => play.outcomeReason === "")).toBe(true);
+
+    const closed = clone(buildSampleData(today)) as unknown as { plays: Array<Record<string, unknown>> };
+    const first = closed.plays[0];
+    expect(first).toBeDefined();
+    if (!first) return;
+    first.status = "Won";
+    first.outcomeReason = "   ";
+    const rejected = previewImport(closed);
+    expect(rejected.ok).toBe(false);
+    expect(rejected.errors.join(" ")).toMatch(/outcome reason is required/);
+  });
+
   it("rejects a dangling account reference", () => {
     const sample = clone(buildSampleData(today)) as unknown as { plays: Array<{ accountId: string }> };
     const play = sample.plays[0];

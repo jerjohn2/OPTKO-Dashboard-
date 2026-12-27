@@ -1,5 +1,7 @@
 # OPTKO
 
+Open the app at [https://jerjohn2.github.io/OPTKO-Dashboard-/](https://jerjohn2.github.io/OPTKO-Dashboard-/).
+
 OPTKO is a private workspace for public-sector takeout planning. It runs entirely in your browser. Accounts, plays, and notes stay on this computer. Nothing is sent to a server.
 
 The Takeout Board, Footprint Grid, Attack Card, Trigger Timeline, Competitor View, Defense Mode, and Manager Summary are all in the app. Settings holds vendors, score cutoffs, sample accounts, JSON backup, and CSV import.

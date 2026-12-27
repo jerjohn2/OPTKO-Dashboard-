@@ -31,6 +31,9 @@ export const DOMAINS = [
   "Security",
   "Collaboration",
   "Data Center",
+  "Compute",
+  "Observability",
+  "IOT",
 ] as const;
 
 export type Domain = (typeof DOMAINS)[number];
